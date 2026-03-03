@@ -42,6 +42,7 @@
             max-width: 1400px;
             margin: 0 auto;
             padding: 20px;
+            display: none;
         }
 
         header {
@@ -397,6 +398,23 @@
             align-items: center;
         }
 
+        .password-modal {
+            display: flex;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .password-modal.hidden {
+            display: none;
+        }
+
         .modal-content {
             background: var(--bg-card);
             padding: 30px;
@@ -404,6 +422,28 @@
             border: 2px solid var(--accent-shared);
             max-width: 400px;
             text-align: center;
+        }
+
+        .password-modal-content {
+            border-color: var(--accent-ingryd);
+            box-shadow: 0 10px 30px rgba(255, 107, 157, 0.3);
+        }
+
+        .password-modal-content h3 {
+            color: var(--accent-ingryd);
+            margin-bottom: 20px;
+        }
+
+        .password-modal-content input {
+            margin: 15px 0;
+            padding: 12px;
+            font-size: 1.1rem;
+            border-color: var(--accent-ingryd);
+        }
+
+        .password-modal-content input:focus {
+            border-color: var(--accent-ingryd);
+            box-shadow: 0 0 10px rgba(255, 107, 157, 0.3);
         }
 
         .modal-buttons {
@@ -601,7 +641,157 @@
         </div>
     </div>
 
+    <div class="password-modal" id="passwordModal">
+        <div class="modal-content password-modal-content">
+            <h3>🔐 Autenticação Necessária</h3>
+            <p>Digite a senha para acessar o contador de gastos:</p>
+            <form id="passwordForm">
+                <div class="form-group">
+                    <input type="password" id="passwordInput" placeholder="Senha" required>
+                    <div class="error" id="passwordError"></div>
+                </div>
+                <div class="modal-buttons">
+                    <button type="submit" class="btn">Acessar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script>
+        // Password Protection with SHA-256
+        class PasswordProtection {
+            constructor() {
+                // SHA-256 hash of "lili22122025"
+                this.correctPasswordHash = '625dba537fe06ee2a40fd08f2a388955ea9f8403d719e6c77020742ce117052e';
+                this.sessionKey = 'financeApp_authenticated';
+                this.sessionDuration = 24 * 60 * 60 * 1000; // 24 hours
+                this.init();
+            }
+
+            async hashPassword(password) {
+                const encoder = new TextEncoder();
+                const data = encoder.encode(password);
+                const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+                const hashArray = Array.from(new Uint8Array(hashBuffer));
+                return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+
+            init() {
+                // Check if already authenticated
+                if (this.isAuthenticated()) {
+                    this.hidePasswordModal();
+                    this.initializeApp();
+                } else {
+                    this.showPasswordModal();
+                    this.setupPasswordForm();
+                }
+            }
+
+            isAuthenticated() {
+                const authenticated = localStorage.getItem(this.sessionKey);
+                if (authenticated) {
+                    const data = JSON.parse(authenticated);
+                    const now = Date.now();
+                    return (now - data.timestamp) < this.sessionDuration;
+                }
+                return false;
+            }
+
+            showPasswordModal() {
+                document.getElementById('passwordModal').classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            }
+
+            hidePasswordModal() {
+                document.getElementById('passwordModal').classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            }
+
+            setupPasswordForm() {
+                const form = document.getElementById('passwordForm');
+                form.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    await this.validatePassword();
+                });
+
+                // Focus on password input
+                setTimeout(() => {
+                    document.getElementById('passwordInput').focus();
+                }, 100);
+            }
+
+            async validatePassword() {
+                const passwordInput = document.getElementById('passwordInput');
+                const errorElement = document.getElementById('passwordError');
+                const password = passwordInput.value.trim();
+
+                if (!password) {
+                    errorElement.textContent = 'Por favor, digite a senha';
+                    return;
+                }
+
+                try {
+                    const hashedPassword = await this.hashPassword(password);
+                    
+                    if (hashedPassword === this.correctPasswordHash) {
+                        // Store authentication session
+                        localStorage.setItem(this.sessionKey, JSON.stringify({
+                            timestamp: Date.now()
+                        }));
+                        
+                        this.hidePasswordModal();
+                        this.initializeApp();
+                    } else {
+                        errorElement.textContent = 'Senha incorreta. Tente novamente.';
+                        passwordInput.value = '';
+                        passwordInput.focus();
+                        
+                        // Shake animation for wrong password
+                        const modal = document.querySelector('.password-modal-content');
+                        modal.style.animation = 'shake 0.5s';
+                        setTimeout(() => {
+                            modal.style.animation = '';
+                        }, 500);
+                    }
+                } catch (error) {
+                    errorElement.textContent = 'Erro na autenticação. Tente novamente.';
+                    console.error('Password validation error:', error);
+                }
+            }
+
+            initializeApp() {
+                // Hide main content initially
+                document.querySelector('.container').style.display = 'none';
+                
+                // Initialize the expense tracker
+                if (typeof tracker === 'undefined') {
+                    tracker = new ExpenseTracker();
+                }
+                
+                // Show main content with fade-in
+                setTimeout(() => {
+                    document.querySelector('.container').style.display = 'block';
+                    document.querySelector('.container').style.animation = 'fadeIn 0.5s ease-in';
+                }, 100);
+            }
+
+            logout() {
+                localStorage.removeItem(this.sessionKey);
+                location.reload();
+            }
+        }
+
+        // Add shake animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); }
+                20%, 40%, 60%, 80% { transform: translateX(10px); }
+            }
+        `;
+        document.head.appendChild(style);
+
         // Data Management
         class ExpenseTracker {
             constructor() {
@@ -1006,6 +1196,7 @@
 
         // Global functions for event handlers
         let tracker;
+        let passwordProtection;
         
         function startNewMonth() {
             tracker.startNewMonth();
@@ -1023,9 +1214,9 @@
             tracker.cancelDelete();
         }
 
-        // Initialize app when DOM is loaded
+        // Initialize password protection when DOM is loaded
         document.addEventListener('DOMContentLoaded', () => {
-            tracker = new ExpenseTracker();
+            passwordProtection = new PasswordProtection();
         });
     </script>
 </body>
