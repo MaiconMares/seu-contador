@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contador de Gastos - Ingryd & Maicon</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #1a1f2e;
+            --bg-secondary: #243447;
+            --bg-card: #2d3748;
+            --text-primary: #f7fafc;
+            --text-secondary: #cbd5e0;
+            --accent-ingryd: #ff6b9d;
+            --accent-maicon: #4ecdc4;
+            --accent-shared: #ffd93d;
+            --accent-shared-dark: #f6b93b;
+            --success: #48bb78;
+            --danger: #f56565;
+            --border: #4a5568;
+            --shadow: rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 0;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, var(--accent-ingryd), var(--accent-maicon));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .month-selector {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .month-selector select {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 2px solid var(--border);
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .month-selector select:hover {
+            border-color: var(--accent-shared);
+        }
+
+        .btn {
+            background: var(--accent-shared);
+            color: var(--bg-primary);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px var(--shadow);
+        }
+
+        .btn-ingryd {
+            background: var(--accent-ingryd);
+        }
+
+        .btn-maicon {
+            background: var(--accent-maicon);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+            padding: 5px 10px;
+            font-size: 0.9rem;
+        }
+
+        .btn-export {
+            background: var(--success);
+        }
+
+        .forms-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .form-card {
+            background: var(--bg-card);
+            padding: 25px;
+            border-radius: 12px;
+            border: 2px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .form-card:hover {
+            border-color: var(--accent-shared);
+            transform: translateY(-2px);
+        }
+
+        .form-card.ingryd {
+            border-left: 4px solid var(--accent-ingryd);
+        }
+
+        .form-card.maicon {
+            border-left: 4px solid var(--accent-maicon);
+        }
+
+        .form-card.shared {
+            border-left: 4px solid var(--accent-shared);
+        }
+
+        .form-card h3 {
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .form-card.ingryd h3 {
+            color: var(--accent-ingryd);
+        }
+
+        .form-card.maicon h3 {
+            color: var(--accent-maicon);
+        }
+
+        .form-card.shared h3 {
+            color: var(--accent-shared);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent-shared);
+        }
+
+        .error {
+            color: var(--danger);
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        .panels-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .panel {
+            background: var(--bg-card);
+            padding: 25px;
+            border-radius: 12px;
+            border: 2px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .panel:hover {
+            transform: translateY(-2px);
+        }
+
+        .panel.ingryd {
+            border-left: 4px solid var(--accent-ingryd);
+        }
+
+        .panel.maicon {
+            border-left: 4px solid var(--accent-maicon);
+        }
+
+        .panel h3 {
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .panel.ingryd h3 {
+            color: var(--accent-ingryd);
+        }
+
+        .panel.maicon h3 {
+            color: var(--accent-maicon);
+        }
+
+        .expense-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+
+        .expense-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            margin-bottom: 8px;
+            background: var(--bg-secondary);
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .expense-item:hover {
+            transform: translateX(5px);
+        }
+
+        .expense-info {
+            flex: 1;
+        }
+
+        .expense-description {
+            font-weight: 500;
+            margin-bottom: 3px;
+        }
+
+        .expense-date {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .expense-value {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-right: 10px;
+        }
+
+        .panel.ingryd .expense-value {
+            color: var(--accent-ingryd);
+        }
+
+        .panel.maicon .expense-value {
+            color: var(--accent-maicon);
+        }
+
+        .subtotal {
+            text-align: right;
+            font-size: 1.2rem;
+            font-weight: 600;
+            padding-top: 15px;
+            border-top: 2px solid var(--border);
+        }
+
+        .panel.ingryd .subtotal {
+            color: var(--accent-ingryd);
+        }
+
+        .panel.maicon .subtotal {
+            color: var(--accent-maicon);
+        }
+
+        .balance-card {
+            background: linear-gradient(135deg, var(--bg-card), var(--bg-secondary));
+            padding: 30px;
+            border-radius: 12px;
+            border: 2px solid var(--accent-shared);
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .balance-card h2 {
+            color: var(--accent-shared);
+            margin-bottom: 25px;
+            font-size: 1.8rem;
+        }
+
+        .balance-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .balance-item {
+            background: var(--bg-primary);
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .balance-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .balance-value {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .verdict {
+            font-size: 1.5rem;
+            font-weight: 700;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .verdict.ingryd-owes {
+            background: linear-gradient(135deg, var(--accent-ingryd), #ff8fab);
+            color: white;
+        }
+
+        .verdict.maicon-owes {
+            background: linear-gradient(135deg, var(--accent-maicon), #6ee0d8);
+            color: white;
+        }
+
+        .verdict.balanced {
+            background: linear-gradient(135deg, var(--success), #68d391);
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-secondary);
+            padding: 20px;
+            font-style: italic;
+        }
+
+        .confirmation-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            padding: 30px;
+            border-radius: 12px;
+            border: 2px solid var(--accent-shared);
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .panels-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .forms-section {
+                grid-template-columns: 1fr;
+            }
+
+            .balance-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .expense-item.removing {
+            animation: slideOut 0.3s ease-out;
+        }
+
+        @keyframes slideOut {
+            to { opacity: 0; transform: translateX(-100%); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>💰 Contador de Gastos</h1>
+            <p class="subtitle">Controle financeiro compartilhado - Ingryd & Maicon</p>
+        </header>
+
+        <div class="month-selector">
+            <select id="monthSelect">
+                <option value="">Selecione um mês...</option>
+            </select>
+            <button class="btn" onclick="startNewMonth()">➕ Novo Mês</button>
+            <button class="btn btn-export" onclick="exportToCSV()">📥 Exportar CSV</button>
+        </div>
+
+        <div class="forms-section">
+            <div class="form-card ingryd">
+                <h3>👩 Gasto Individual - Ingryd</h3>
+                <form id="ingrydForm">
+                    <div class="form-group">
+                        <label for="ingrydDescription">Descrição</label>
+                        <input type="text" id="ingrydDescription" required placeholder="Ex: Compras no supermercado">
+                        <div class="error" id="ingrydDescError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="ingrydValue">Valor (R$)</label>
+                        <input type="number" id="ingrydValue" step="0.01" min="0.01" required placeholder="0,00">
+                        <div class="error" id="ingrydValueError"></div>
+                    </div>
+                    <button type="submit" class="btn btn-ingryd">Adicionar Gasto</button>
+                </form>
+            </div>
+
+            <div class="form-card maicon">
+                <h3>👨 Gasto Individual - Maicon</h3>
+                <form id="maiconForm">
+                    <div class="form-group">
+                        <label for="maiconDescription">Descrição</label>
+                        <input type="text" id="maiconDescription" required placeholder="Ex: Gasolina">
+                        <div class="error" id="maiconDescError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="maiconValue">Valor (R$)</label>
+                        <input type="number" id="maiconValue" step="0.01" min="0.01" required placeholder="0,00">
+                        <div class="error" id="maiconValueError"></div>
+                    </div>
+                    <button type="submit" class="btn btn-maicon">Adicionar Gasto</button>
+                </form>
+            </div>
+
+            <div class="form-card shared">
+                <h3>👫 Gasto Compartilhado</h3>
+                <form id="sharedForm">
+                    <div class="form-group">
+                        <label for="sharedDescription">Descrição</label>
+                        <input type="text" id="sharedDescription" required placeholder="Ex: Conta de luz">
+                        <div class="error" id="sharedDescError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="sharedValue">Valor (R$)</label>
+                        <input type="number" id="sharedValue" step="0.01" min="0.01" required placeholder="0,00">
+                        <div class="error" id="sharedValueError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="whoPaid">Quem pagou?</label>
+                        <select id="whoPaid" required>
+                            <option value="">Selecione...</option>
+                            <option value="ingryd">Ingryd</option>
+                            <option value="maicon">Maicon</option>
+                        </select>
+                        <div class="error" id="whoPaidError"></div>
+                    </div>
+                    <button type="submit" class="btn">Adicionar Gasto</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="balance-card">
+            <h2>📊 Resumo do Mês</h2>
+            <div class="balance-grid">
+                <div class="balance-item">
+                    <div class="balance-label">Total Compartilhado</div>
+                    <div class="balance-value" id="totalShared">R$ 0,00</div>
+                </div>
+                <div class="balance-item">
+                    <div class="balance-label">Ingryd Pagou</div>
+                    <div class="balance-value" id="ingrydPaid">R$ 0,00</div>
+                </div>
+                <div class="balance-item">
+                    <div class="balance-label">Maicon Pagou</div>
+                    <div class="balance-value" id="maiconPaid">R$ 0,00</div>
+                </div>
+                <div class="balance-item">
+                    <div class="balance-label">Cota Justa (50%)</div>
+                    <div class="balance-value" id="fairShare">R$ 0,00</div>
+                </div>
+            </div>
+            <div class="verdict balanced" id="verdict">
+                Nenhum gasto compartilhado registrado
+            </div>
+        </div>
+
+        <div class="panels-grid">
+            <div class="panel ingryd">
+                <h3>👩 Gastos Individuais - Ingryd</h3>
+                <div class="expense-list" id="ingrydIndividualList">
+                    <div class="empty-state">Nenhum gasto individual registrado</div>
+                </div>
+                <div class="subtotal">Subtotal: <span id="ingrydIndividualSubtotal">R$ 0,00</span></div>
+            </div>
+
+            <div class="panel maicon">
+                <h3>👨 Gastos Individuais - Maicon</h3>
+                <div class="expense-list" id="maiconIndividualList">
+                    <div class="empty-state">Nenhum gasto individual registrado</div>
+                </div>
+                <div class="subtotal">Subtotal: <span id="maiconIndividualSubtotal">R$ 0,00</span></div>
+            </div>
+
+            <div class="panel ingryd">
+                <h3>👩 Gastos Compartilhados - Ingryd pagou</h3>
+                <div class="expense-list" id="ingrydSharedList">
+                    <div class="empty-state">Nenhum gasto compartilhado pago por Ingryd</div>
+                </div>
+                <div class="subtotal">Subtotal: <span id="ingrydSharedSubtotal">R$ 0,00</span></div>
+            </div>
+
+            <div class="panel maicon">
+                <h3>👨 Gastos Compartilhados - Maicon pagou</h3>
+                <div class="expense-list" id="maiconSharedList">
+                    <div class="empty-state">Nenhum gasto compartilhado pago por Maicon</div>
+                </div>
+                <div class="subtotal">Subtotal: <span id="maiconSharedSubtotal">R$ 0,00</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="confirmation-modal" id="deleteModal">
+        <div class="modal-content">
+            <h3>⚠️ Confirmar Exclusão</h3>
+            <p>Tem certeza que deseja excluir este gasto?</p>
+            <div class="modal-buttons">
+                <button class="btn btn-danger" onclick="confirmDelete()">Sim, Excluir</button>
+                <button class="btn" onclick="cancelDelete()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Management
+        class ExpenseTracker {
+            constructor() {
+                this.currentMonth = null;
+                this.expenses = [];
+                this.deleteTarget = null;
+                this.monthNames = [
+                    'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+                    'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+                ];
+                this.init();
+            }
+
+            init() {
+                this.setupEventListeners();
+                this.loadMonthSelector();
+                this.selectCurrentMonth();
+            }
+
+            setupEventListeners() {
+                // Form submissions
+                document.getElementById('ingrydForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.addExpense('individual', 'ingryd');
+                });
+
+                document.getElementById('maiconForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.addExpense('individual', 'maicon');
+                });
+
+                document.getElementById('sharedForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.addExpense('shared');
+                });
+
+                // Month selector
+                document.getElementById('monthSelect').addEventListener('change', (e) => {
+                    if (e.target.value) {
+                        this.loadMonth(e.target.value);
+                    }
+                });
+
+                // Input formatting
+                ['ingrydValue', 'maiconValue', 'sharedValue'].forEach(id => {
+                    document.getElementById(id).addEventListener('input', (e) => {
+                        this.formatCurrencyInput(e.target);
+                    });
+                });
+            }
+
+            formatCurrencyInput(input) {
+                let value = input.value.replace(/[^\d.,]/g, '');
+                value = value.replace(',', '.');
+                if (value && !isNaN(value)) {
+                    input.value = parseFloat(value).toFixed(2);
+                }
+            }
+
+            generateMonthKey(year, month) {
+                return `${year}_${String(month).padStart(2, '0')}`;
+            }
+
+            getStorageKey(monthKey) {
+                return `financeApp_expenses_${monthKey}`;
+            }
+
+            loadMonthSelector() {
+                const select = document.getElementById('monthSelect');
+                const currentYear = new Date().getFullYear();
+                const currentMonth = new Date().getMonth();
+
+                // Add current year and next year
+                for (let year = currentYear; year <= currentYear + 1; year++) {
+                    for (let month = 0; month < 12; month++) {
+                        if (year === currentYear && month < currentMonth - 2) continue;
+                        if (year === currentYear + 1 && month > currentMonth + 2) continue;
+
+                        const monthKey = this.generateMonthKey(year, month);
+                        const option = document.createElement('option');
+                        option.value = monthKey;
+                        option.textContent = `${this.monthNames[month]} ${year}`;
+                        select.appendChild(option);
+                    }
+                }
+            }
+
+            selectCurrentMonth() {
+                const now = new Date();
+                const monthKey = this.generateMonthKey(now.getFullYear(), now.getMonth());
+                const select = document.getElementById('monthSelect');
+                select.value = monthKey;
+                this.loadMonth(monthKey);
+            }
+
+            startNewMonth() {
+                const now = new Date();
+                const monthKey = this.generateMonthKey(now.getFullYear(), now.getMonth());
+                
+                if (this.getExpenses(monthKey).length > 0) {
+                    if (!confirm('Este mês já possui dados. Deseja criar um novo mês anyway?')) {
+                        return;
+                    }
+                }
+
+                const select = document.getElementById('monthSelect');
+                const option = document.createElement('option');
+                option.value = monthKey;
+                option.textContent = `${this.monthNames[now.getMonth()]} ${now.getFullYear()}`;
+                select.add(option, 1);
+                select.value = monthKey;
+                
+                this.loadMonth(monthKey);
+            }
+
+            loadMonth(monthKey) {
+                this.currentMonth = monthKey;
+                this.expenses = this.getExpenses(monthKey);
+                this.updateAllDisplays();
+            }
+
+            getExpenses(monthKey) {
+                const storageKey = this.getStorageKey(monthKey);
+                const data = localStorage.getItem(storageKey);
+                return data ? JSON.parse(data) : [];
+            }
+
+            saveExpenses() {
+                if (!this.currentMonth) return;
+                
+                const storageKey = this.getStorageKey(this.currentMonth);
+                localStorage.setItem(storageKey, JSON.stringify(this.expenses));
+                this.updateAllDisplays();
+            }
+
+            addExpense(type, person = null) {
+                let description, value, whoPaid = null;
+                let hasError = false;
+
+                if (type === 'individual') {
+                    if (person === 'ingryd') {
+                        description = document.getElementById('ingrydDescription').value.trim();
+                        value = parseFloat(document.getElementById('ingrydValue').value);
+                        
+                        if (!description) {
+                            this.showError('ingrydDescError', 'Descrição é obrigatória');
+                            hasError = true;
+                        }
+                        if (!value || value <= 0) {
+                            this.showError('ingrydValueError', 'Valor deve ser maior que zero');
+                            hasError = true;
+                        }
+                        
+                        if (!hasError) {
+                            document.getElementById('ingrydForm').reset();
+                        }
+                    } else if (person === 'maicon') {
+                        description = document.getElementById('maiconDescription').value.trim();
+                        value = parseFloat(document.getElementById('maiconValue').value);
+                        
+                        if (!description) {
+                            this.showError('maiconDescError', 'Descrição é obrigatória');
+                            hasError = true;
+                        }
+                        if (!value || value <= 0) {
+                            this.showError('maiconValueError', 'Valor deve ser maior que zero');
+                            hasError = true;
+                        }
+                        
+                        if (!hasError) {
+                            document.getElementById('maiconForm').reset();
+                        }
+                    }
+                } else if (type === 'shared') {
+                    description = document.getElementById('sharedDescription').value.trim();
+                    value = parseFloat(document.getElementById('sharedValue').value);
+                    whoPaid = document.getElementById('whoPaid').value;
+                    
+                    if (!description) {
+                        this.showError('sharedDescError', 'Descrição é obrigatória');
+                        hasError = true;
+                    }
+                    if (!value || value <= 0) {
+                        this.showError('sharedValueError', 'Valor deve ser maior que zero');
+                        hasError = true;
+                    }
+                    if (!whoPaid) {
+                        this.showError('whoPaidError', 'Selecione quem pagou');
+                        hasError = true;
+                    }
+                    
+                    if (!hasError) {
+                        document.getElementById('sharedForm').reset();
+                    }
+                }
+
+                if (hasError) return;
+
+                const expense = {
+                    id: crypto.randomUUID(),
+                    type: type,
+                    person: person || whoPaid,
+                    description: description,
+                    value: value,
+                    date: new Date().toISOString()
+                };
+
+                this.expenses.push(expense);
+                this.saveExpenses();
+                this.clearAllErrors();
+            }
+
+            showError(elementId, message) {
+                document.getElementById(elementId).textContent = message;
+            }
+
+            clearAllErrors() {
+                ['ingrydDescError', 'ingrydValueError', 'maiconDescError', 'maiconValueError', 
+                 'sharedDescError', 'sharedValueError', 'whoPaidError'].forEach(id => {
+                    document.getElementById(id).textContent = '';
+                });
+            }
+
+            deleteExpense(id) {
+                this.deleteTarget = id;
+                document.getElementById('deleteModal').style.display = 'flex';
+            }
+
+            confirmDelete() {
+                if (this.deleteTarget) {
+                    const expenseElement = document.querySelector(`[data-expense-id="${this.deleteTarget}"]`);
+                    if (expenseElement) {
+                        expenseElement.classList.add('removing');
+                        setTimeout(() => {
+                            this.expenses = this.expenses.filter(e => e.id !== this.deleteTarget);
+                            this.saveExpenses();
+                            this.deleteTarget = null;
+                        }, 300);
+                    }
+                }
+                this.cancelDelete();
+            }
+
+            cancelDelete() {
+                document.getElementById('deleteModal').style.display = 'none';
+                this.deleteTarget = null;
+            }
+
+            formatCurrency(value) {
+                return new Intl.NumberFormat('pt-BR', {
+                    style: 'currency',
+                    currency: 'BRL'
+                }).format(value);
+            }
+
+            formatDate(dateString) {
+                const date = new Date(dateString);
+                return date.toLocaleDateString('pt-BR', {
+                    day: '2-digit',
+                    month: '2-digit'
+                });
+            }
+
+            calculateTotals() {
+                const totals = {
+                    ingrydIndividual: 0,
+                    maiconIndividual: 0,
+                    ingrydShared: 0,
+                    maiconShared: 0,
+                    totalShared: 0
+                };
+
+                this.expenses.forEach(expense => {
+                    if (expense.type === 'individual') {
+                        if (expense.person === 'ingryd') {
+                            totals.ingrydIndividual += expense.value;
+                        } else if (expense.person === 'maicon') {
+                            totals.maiconIndividual += expense.value;
+                        }
+                    } else if (expense.type === 'shared') {
+                        totals.totalShared += expense.value;
+                        if (expense.person === 'ingryd') {
+                            totals.ingrydShared += expense.value;
+                        } else if (expense.person === 'maicon') {
+                            totals.maiconShared += expense.value;
+                        }
+                    }
+                });
+
+                return totals;
+            }
+
+            updateAllDisplays() {
+                this.updateExpenseLists();
+                this.updateBalanceSummary();
+            }
+
+            updateExpenseLists() {
+                const totals = this.calculateTotals();
+                
+                // Filter expenses by category
+                const ingrydIndividual = this.expenses.filter(e => e.type === 'individual' && e.person === 'ingryd');
+                const maiconIndividual = this.expenses.filter(e => e.type === 'individual' && e.person === 'maicon');
+                const ingrydShared = this.expenses.filter(e => e.type === 'shared' && e.person === 'ingryd');
+                const maiconShared = this.expenses.filter(e => e.type === 'shared' && e.person === 'maicon');
+
+                // Update lists
+                this.renderExpenseList('ingrydIndividualList', ingrydIndividual, 'ingryd');
+                this.renderExpenseList('maiconIndividualList', maiconIndividual, 'maicon');
+                this.renderExpenseList('ingrydSharedList', ingrydShared, 'ingryd');
+                this.renderExpenseList('maiconSharedList', maiconShared, 'maicon');
+
+                // Update subtotals
+                document.getElementById('ingrydIndividualSubtotal').textContent = this.formatCurrency(totals.ingrydIndividual);
+                document.getElementById('maiconIndividualSubtotal').textContent = this.formatCurrency(totals.maiconIndividual);
+                document.getElementById('ingrydSharedSubtotal').textContent = this.formatCurrency(totals.ingrydShared);
+                document.getElementById('maiconSharedSubtotal').textContent = this.formatCurrency(totals.maiconShared);
+            }
+
+            renderExpenseList(listId, expenses, person) {
+                const listElement = document.getElementById(listId);
+                
+                if (expenses.length === 0) {
+                    listElement.innerHTML = '<div class="empty-state">Nenhum gasto registrado</div>';
+                    return;
+                }
+
+                listElement.innerHTML = expenses.map(expense => `
+                    <div class="expense-item fade-in" data-expense-id="${expense.id}">
+                        <div class="expense-info">
+                            <div class="expense-description">${expense.description}</div>
+                            <div class="expense-date">${this.formatDate(expense.date)}</div>
+                        </div>
+                        <div class="expense-value">${this.formatCurrency(expense.value)}</div>
+                        <button class="btn btn-danger" onclick="tracker.deleteExpense('${expense.id}')">🗑️</button>
+                    </div>
+                `).join('');
+            }
+
+            updateBalanceSummary() {
+                const totals = this.calculateTotals();
+                
+                // Update balance values
+                document.getElementById('totalShared').textContent = this.formatCurrency(totals.totalShared);
+                document.getElementById('ingrydPaid').textContent = this.formatCurrency(totals.ingrydShared);
+                document.getElementById('maiconPaid').textContent = this.formatCurrency(totals.maiconShared);
+                
+                const fairShare = totals.totalShared / 2;
+                document.getElementById('fairShare').textContent = this.formatCurrency(fairShare);
+                
+                // Calculate verdict
+                const verdictElement = document.getElementById('verdict');
+                
+                if (totals.totalShared === 0) {
+                    verdictElement.textContent = 'Nenhum gasto compartilhado registrado';
+                    verdictElement.className = 'verdict balanced';
+                } else {
+                    const ingrydDiff = totals.ingrydShared - fairShare;
+                    const maiconDiff = totals.maiconShared - fairShare;
+                    
+                    if (Math.abs(ingrydDiff) < 0.01) {
+                        verdictElement.textContent = '🎉 Contas equilibradas! Ninguém deve nada para ninguém.';
+                        verdictElement.className = 'verdict balanced';
+                    } else if (ingrydDiff > 0) {
+                        verdictElement.textContent = `💰 Maicon deve ${this.formatCurrency(Math.abs(ingrydDiff))} para Ingryd`;
+                        verdictElement.className = 'verdict maicon-owes';
+                    } else {
+                        verdictElement.textContent = `💰 Ingryd deve ${this.formatCurrency(Math.abs(maiconDiff))} para Maicon`;
+                        verdictElement.className = 'verdict ingryd-owes';
+                    }
+                }
+            }
+
+            exportToCSV() {
+                if (!this.currentMonth || this.expenses.length === 0) {
+                    alert('Não há dados para exportar neste mês.');
+                    return;
+                }
+
+                const [year, month] = this.currentMonth.split('_');
+                const monthName = this.monthNames[parseInt(month) - 1];
+                
+                let csv = 'ID,Tipo,Pessoa,Descrição,Valor,Data\n';
+                
+                this.expenses.forEach(expense => {
+                    csv += `"${expense.id}","${expense.type}","${expense.person}","${expense.description}",${expense.value},"${this.formatDate(expense.date)}"\n`;
+                });
+
+                const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement('a');
+                const url = URL.createObjectURL(blob);
+                
+                link.setAttribute('href', url);
+                link.setAttribute('download', `gastos_${monthName}_${year}.csv`);
+                link.style.visibility = 'hidden';
+                
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+        }
+
+        // Global functions for event handlers
+        let tracker;
+        
+        function startNewMonth() {
+            tracker.startNewMonth();
+        }
+
+        function exportToCSV() {
+            tracker.exportToCSV();
+        }
+
+        function confirmDelete() {
+            tracker.confirmDelete();
+        }
+
+        function cancelDelete() {
+            tracker.cancelDelete();
+        }
+
+        // Initialize app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            tracker = new ExpenseTracker();
+        });
+    </script>
+</body>
+</html>
